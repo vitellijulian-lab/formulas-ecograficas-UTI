@@ -11,6 +11,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Fórmulas de Ecografía</title>
+<meta name="claude:search" content="Calculadoras de ecografía clínica para terapia intensiva: Doppler transcraneal, vaina del nervio óptico, eco cardio, VCI, protocolo VExUS, volumen gástrico, nutrición enteral y protocolos BLUE, FALLS y FAST. Se cargan las mediciones y el resultado aparece como la lectura de un ecógrafo, con su referencia.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
 <style>
 /* Layout: barra fija de secciones + grilla de calculadoras; cada resultado se muestra como la
@@ -92,6 +93,12 @@ details p{margin:6px 0}
 .tile small{color:var(--mute);font:500 12px var(--mono)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;padding:7px 13px;font:600 13px var(--sans);cursor:pointer}
+.wv{display:flex;flex-direction:column;gap:10px;margin-top:8px;background:var(--scr);border-radius:6px;padding:10px;color:var(--scr-ink)}
+.wvr b{font:600 12px var(--cond);letter-spacing:.08em;text-transform:uppercase;color:var(--scr-mute)}
+.wvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.wvc figure{margin:0}.wvc svg{display:block;width:100%;height:auto}
+.wvc figcaption{font:400 11px var(--mono);color:var(--scr-mute);text-align:center}
+.wvn{font-size:12px}
 .calc.flash{outline:2px solid var(--accent);outline-offset:2px}
 .pv{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px}
 .pv figure{margin:0;flex:0 1 210px;min-width:0}
@@ -130,7 +137,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div id="home" hidden></div>
   <div class="bar"><nav class="tabs" id="tabs" aria-label="Secciones"></nav></div>
   <main id="main"></main>
-  <footer><p><b>Desarrollada por el Dr. Julián Pablo Vitelli.</b> Ámbito de aplicación: unidad de terapia intensiva (UTI). Versión del 12 de octubre de 2026.</p><p>Herramienta de apoyo para personal de salud. No es un dispositivo médico y no diagnostica ni trata por sí misma. Los puntos de corte dependen de la población y de la técnica de cada estudio; verificá cada resultado contra la clínica y la fuente citada antes de decidir una conducta. Cada tarjeta indica si su contenido fue cotejado contra la fuente original.</p><p>La app no recolecta ni envía datos: todos los cálculos se hacen en tu dispositivo. <a href="privacidad.html">Política de privacidad</a></p></footer>
+  <footer><p><b>Desarrollada por el Dr. Julián Pablo Vitelli.</b> Ámbito de aplicación: unidad de terapia intensiva (UTI). Versión del 17 de diciembre de 2026.</p><p>Herramienta de apoyo para personal de salud. No es un dispositivo médico y no diagnostica ni trata por sí misma. Los puntos de corte dependen de la población y de la técnica de cada estudio; verificá cada resultado contra la clínica y la fuente citada antes de decidir una conducta. Cada tarjeta indica si su contenido fue cotejado contra la fuente original.</p><p>La app no recolecta ni envía datos: todos los cálculos se hacen en tu dispositivo. <a href="privacidad.html">Política de privacidad</a></p></footer>
 </div>
 
 <script id="defs">
@@ -342,13 +349,28 @@ const CALCS=[
  i:[N('a','VTI basal','cm',16),N('b','VTI posmaniobra','cm',18.4),Sel('m','Maniobra',[['10','Elevación pasiva de piernas (≥ 10 %)'],['10b','Minibolo 100 mL (≥ 10 %)'],['15','Carga de fluidos (≥ 15 %)']])],
  f(v){const d=(v.b-v.a)/v.a*100,c=parseInt(v.m);return[R('ΔVTI',d,1,'%',d>=c?'ok':'',d>=c?`≥ ${c} %: respondedor`:`< ${c} %: no respondedor`)]},
  fx:'ΔVTI = (VTI pos − VTI basal) / VTI basal · 100',n:'Elevación pasiva: partir de semisentado a 45°, medir el máximo dentro de los 60–90 s. Promediar 3 latidos (5–10 en FA) con el mismo ángulo de insonación. Para la carga de fluidos, el estudio de Muller de 2012 definió respuesta como un aumento del VTI subaórtico de 15 % o más tras 500 mL en 15 minutos, con el VTI medido por Doppler pulsado en apical 5 cámaras y por triplicado. Los cortes de elevación pasiva de piernas y de minibolo siguen sin cotejar.',ref:'Muller 2012 (Crit Care); Monnet 2006; Muller 2011.'},
-{s:'vol',id:'vexus',t:'VExUS',sub:'Grado de congestión venosa',
- i:[Sel('c','VCI',[['0','< 2 cm'],['1','≥ 2 cm']]),Sel('h','Vena suprahepática',[['0','Normal (S > D)'],['1','Leve (S < D)'],['2','Severo (S invertida)']]),Sel('p','Vena porta (pulsatilidad)',[['0','Normal (< 30 %)'],['1','Leve (30–49 %)'],['2','Severo (≥ 50 %)']]),Sel('r','Venas intrarrenales',[['0','Normal (continuo)'],['1','Leve (bifásico discontinuo)'],['2','Severo (monofásico diastólico)']])],
- f(v){if(v.c==='0')return[R('VExUS','Grado 0',0,'','ok','VCI < 2 cm: sin congestión')];
-  const n=[v.h,v.p,v.r].filter(x=>x==='2').length;
-  const g=n===0?['Grado 1','ok','Congestión leve: patrones normales o levemente alterados']:n===1?['Grado 2','warn','Congestión moderada: un patrón severo']:['Grado 3','crit','Congestión severa: dos o más patrones severos'];
-  return[R('VExUS',g[0],0,'',g[1],g[2])]},
- fx:'Grado 0: VCI < 2 cm\nGrado 1: VCI ≥ 2 cm sin patrones severos\nGrado 2: VCI ≥ 2 cm + 1 patrón severo\nGrado 3: VCI ≥ 2 cm + ≥ 2 patrones severos',n:'VCI: diámetro máximo durante el ciclo respiratorio, en su porción intrahepática a 2 cm de la unión con las suprahepáticas, en eje largo subxifoideo o lateral derecho a través del hígado. Usar ECG simultáneo para identificar las fases de la suprahepática. El grado 3 (VCI ≥ 2 cm con al menos dos patrones severos) al ingreso a terapia tras cirugía cardíaca tuvo especificidad de 96 % y sensibilidad de 27 % para lesión renal aguda (razón de verosimilitud positiva 6,37). Se desarrolló en una cohorte de cirugía cardíaca que excluyó cirrosis y trombosis portal. La pulsatilidad portal y la VCI dilatada se describieron también en voluntarios sanos atléticos. Los grados 0 a 2 están definidos en una figura del artículo que no pude leer como texto.',ref:'Beaubien-Souligny 2020 (Ultrasound J).'},
+{s:'vol',id:'vexus',t:'Protocolo VExUS',sub:'Congestión venosa por ecografía, paso a paso',
+ i:[N('c','Paso 1 · VCI, diámetro máximo','cm o mm',2.4),
+  Sel('h','Paso 2 · Vena suprahepática',[['0','Normal: S mayor que D'],['1','Leve: S menor que D'],['2','Severo: onda S invertida'],['x','No evaluable']]),
+  Sel('p','Paso 3 · Vena porta',[['v','Calcular con las velocidades de abajo'],['0','Normal: pulsatilidad < 30 %'],['1','Leve: pulsatilidad 30–49 %'],['2','Severo: pulsatilidad ≥ 50 %'],['x','No evaluable']]),
+  N('pmx','Porta, velocidad máxima','cm/s',22,1),N('pmn','Porta, velocidad mínima','cm/s',10,1),
+  Sel('r','Paso 4 · Venas intrarrenales',[['0','Normal: flujo continuo'],['1','Leve: bifásico discontinuo (S y D)'],['2','Severo: monofásico, solo D'],['x','No evaluable']])],
+ f(v){let d=v.c;const mm=d>5;if(mm)d=d/10;
+  const L=['Normal','Leve','Severo'],LV=['ok','warn','crit'];
+  const rows=[R('Paso 1 · VCI',d,1,'cm',d>=2?'warn':'ok',(mm?'Convertido de mm. ':'')+(d>=2?'≥ 2 cm: seguir con los Doppler':'< 2 cm: grado 0, no hace falta seguir'))];
+  if(d<2){rows.push(R('VExUS','Grado 0',0,'','ok','Sin congestión venosa significativa'));return rows}
+  let p=v.p,pf=null;
+  if(p==='v'){if(v.pmx>0&&v.pmn>=0&&v.pmn<=v.pmx){pf=(v.pmx-v.pmn)/v.pmx*100;p=pf>=50?'2':pf>=30?'1':'0'}else p='x'}
+  const it=[['Paso 2 · Suprahepática',v.h],['Paso 3 · Porta',p],['Paso 4 · Intrarrenal',v.r]];
+  it.forEach(([l,x],k)=>{if(x==='x')rows.push(R(l,'—',0,'','warn',k===1&&v.p==='v'?'Faltan las velocidades portales':'No evaluado'));
+   else rows.push(R(l,k===1&&pf!=null?pf:L[+x],k===1&&pf!=null?0:0,k===1&&pf!=null?'%':'',LV[+x],k===1&&pf!=null?L[+x]:''))});
+  const n=it.filter(z=>z[1]==='2').length,nx=it.filter(z=>z[1]==='x').length;
+  const g=n===0?[1,'ok','Patrones normales o leves']:n===1?[2,'warn','Un patrón severo']:[3,'crit','Dos o más patrones severos'];
+  if(nx&&g[0]<3)rows.push(R('VExUS','Grado ≥ '+g[0],0,'',g[1],g[2]+'. Provisorio: '+nx+(nx>1?' vasos sin evaluar':' vaso sin evaluar')));
+  else rows.push(R('VExUS','Grado '+g[0],0,'',g[1],g[2]));
+  return rows},
+ fx:'Paso 1 · VCI < 2 cm → grado 0 (fin)\nPaso 2 · Suprahepática: normal S > D · leve S < D · severo S invertida\nPaso 3 · Porta, FP = (Vmáx − Vmín) / Vmáx: normal < 30 % · leve 30–49 % · severo ≥ 50 %\nPaso 4 · Intrarrenal: normal continuo · leve bifásico discontinuo · severo monofásico (solo D)\n\nGrado 1: VCI ≥ 2 cm, ningún patrón severo\nGrado 2: VCI ≥ 2 cm + 1 patrón severo\nGrado 3: VCI ≥ 2 cm + ≥ 2 patrones severos',
+ n:'VCI: diámetro máximo durante el ciclo respiratorio, en su porción intrahepática a 2 cm de la unión con las suprahepáticas, en eje largo subxifoideo o lateral derecho a través del hígado. Usar ECG simultáneo para identificar las fases de la suprahepática. El grado 3 (VCI ≥ 2 cm con al menos dos patrones severos) al ingreso a terapia tras cirugía cardíaca tuvo especificidad de 96 % y sensibilidad de 27 % para lesión renal aguda (razón de verosimilitud positiva 6,37). Se desarrolló en una cohorte de cirugía cardíaca que excluyó cirrosis y trombosis portal. La pulsatilidad portal y la VCI dilatada se describieron también en voluntarios sanos atléticos. Los grados 0 a 2 están definidos en una figura del artículo que no pude leer como texto. Si un vaso no se puede evaluar, el grado que se muestra es el mínimo posible con los otros dos.',ref:'Beaubien-Souligny 2020 (Ultrasound J).'},
 {s:'vol',id:'porta',t:'Fracción de pulsatilidad portal',sub:'Para el ítem porta del VExUS',
  i:[N('mx','Velocidad máxima','cm/s',25),N('mn','Velocidad mínima','cm/s',15)],
  f(v){const p=(v.mx-v.mn)/v.mx*100;return[R('Pulsatilidad',p,0,'%',p>=50?'crit':p>=30?'warn':'ok',p>=50?'≥ 50 %: severo':p>=30?'30–49 %: leve':'< 30 %: normal')]},
@@ -663,6 +685,18 @@ function viewHtml(c){
     <ul class="sondas">${v.s.map(k=>`<li><svg viewBox="0 0 26 26" aria-hidden="true">${ICON[k]}</svg>${esc(SONDAS[k])}</li>`).join('')}</ul>
     <p><b>Preset:</b> ${esc(v.pre)}</p>${v.pos.length?`<ol>${v.pos.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:''}<ul class="st">${v.st.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div></details>`;
 }
+function wavesVexus(){
+  const W=150,H=72,B=36;
+  const path=(f)=>{let d='';for(let x=0;x<=W;x+=2){const y=B-f(x/W*2%1,Math.floor(x/W*2))*30;d+=(x?'L':'M')+x+' '+y.toFixed(1)}return d};
+  const g=(t,c)=>Math.exp(-((t-c)**2)/0.004);
+  const P={
+   h:[t=>0.35*g(t,.05)-0.9*g(t,.3)-0.55*g(t,.65)+0.15*g(t,.85), t=>0.3*g(t,.05)-0.45*g(t,.3)-0.85*g(t,.65)+0.12*g(t,.85), t=>0.35*g(t,.05)+0.55*g(t,.3)-0.85*g(t,.65)+0.15*g(t,.85)],
+   p:[t=>0.55+0.08*Math.sin(t*6.283), t=>0.5+0.2*Math.sin(t*6.283), t=>0.4+0.42*Math.sin(t*6.283)],
+   r:[t=>-0.5-0.06*Math.sin(t*6.283), t=>-0.75*g(t,.3)-0.6*g(t,.68), t=>-0.85*g(t,.65)]};
+  const nm={h:'Suprahepática',p:'Porta',r:'Intrarrenal'},cl=['Normal','Leve','Severo'],cv=['var(--ok)','var(--warn)','var(--crit)'];
+  const fig=(k,i)=>`<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${nm[k]}, patrón ${cl[i].toLowerCase()}"><line x1="0" y1="${B}" x2="${W}" y2="${B}" stroke="var(--scr-mute)" stroke-dasharray="3 3" stroke-width="1"/><path d="${path(P[k][i])}" fill="none" stroke="${cv[i]}" stroke-width="2.5" stroke-linejoin="round"/></svg><figcaption>${cl[i]}</figcaption></figure>`;
+  return `<details><summary>Patrones Doppler de referencia</summary><div class="wv">${['h','p','r'].map(k=>`<div class="wvr"><b>${nm[k]}</b><div class="wvc">${[0,1,2].map(i=>fig(k,i)).join('')}</div></div>`).join('')}</div><p class="wvn">Esquemas, no trazados reales. Línea punteada: línea de base. Suprahepática e intrarrenal: el flujo hacia el corazón queda por debajo de la línea de base; en el patrón severo de la suprahepática la onda S pasa por encima. Porta: flujo hepatópeto por encima de la línea de base, con pulsatilidad creciente.</p></details>`;
+}
 function card(c){
   const ins=c.i.map(x=>{
     const id=`${c.id}-${x.k}`;
@@ -674,7 +708,7 @@ function card(c){
     <div class="ins">${ins}</div>
     <div class="read" aria-live="polite"></div>
     <details><summary>Fórmula y fuente</summary><pre class="fx">${esc(c.fx)}</pre>${c.n?`<p>${esc(c.n)}</p>`:''}${c.ref?`<p class="ref">${esc(c.ref)}</p>`:''}<p class="ck${CK[c.id]?'':' no'}">${CK[c.id]?'Cotejado: '+esc(CK[c.id]):'Sin cotejar contra la fuente original.'}</p></details>
-    ${viewHtml(c)}
+    ${c.id==='vexus'?wavesVexus():''}${viewHtml(c)}
   </article>`;
 }
 function calc(el){
